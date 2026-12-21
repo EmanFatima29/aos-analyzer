@@ -10,6 +10,28 @@ AOS-Analyzer is a Linux process, scheduling, and system call intelligence toolki
 2. **Module B (Syscall Tracer):** Executes programs under `strace`, parses the log files, and categorizes syscalls into File, Process, Network, Memory, and Signals. Proves that `fork()` uses the `clone` syscall.
 3. **Module C (Threads & Scheduling):** Demonstrates real `pthread` creation with an I/O-bound workload, proving concurrent execution. Includes a pure algorithm simulator for FCFS, SJF, and Round Robin scheduling.
 4. **Module D (Network & Security):** Creates a local TCP client/server, traces the network syscalls (`socket`, `bind`, `connect`, `send`), and outputs a security analysis on distributed system vulnerabilities (plaintext data, no authentication).
+5. ## New: Live Anomaly Detection + Telemetry Dashboard
+
+### Module E — Resource Anomaly Detection
+Reads `/proc/[pid]/stat` and `/proc/meminfo`, computes per-process CPU%
+(via sampling deltas) and memory% (RSS / total RAM), and detects:
+- High CPU (>80% for 3 consecutive samples)
+- High memory (>20% of system RAM)
+- Zombie processes (state `Z`)
+- Processes stuck in uninterruptible sleep (state `D` for ≥5s)
+
+### Dashboard
+```bash
+# 1. Install Flask in a venv
+python3 -m venv .venv && source .venv/bin/activate
+pip install flask
+
+# 2. Refresh data
+python3 dashboard/collect.py
+
+# 3. Start Flask
+cd dashboard && python3 app.py
+# Open http://127.0.0.1:5000
 
 ## How to Build and Run
 ```bash
