@@ -8,6 +8,7 @@ int run_trace(const char *cmd);
 int run_bench(void);
 void run_scheduler_sim(void);
 int run_netdemo(void);
+int cmd_anomaly(int argc, char **argv);
 
 static void print_help(void) {
     printf("AOS-Analyzer — Advanced OS Project\n");
@@ -17,6 +18,7 @@ static void print_help(void) {
     printf("  ./aos-analyzer bench          # Module C: threads + scheduling\n");
     printf("  ./aos-analyzer netdemo        # Module D: network + security\n");
     printf("  ./aos-analyzer help           # this message\n");
+    printf("  anomaly    Run continuous anomaly detection\n");
 }
 
 int main(int argc, char **argv) {
@@ -33,7 +35,10 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (strcmp(argv[1], "netdemo") == 0) return run_netdemo();
-
+      /* ---- ADD THIS NEW BLOCK HERE ---- */
+       if (strcmp(argv[1], "anomaly") == 0) {
+    return cmd_anomaly(argc, argv);
+}
     /* ---- ADD THIS NEW BLOCK HERE ---- */
     if (strcmp(argv[1], "kill") == 0) {
         if (argc < 4) { 

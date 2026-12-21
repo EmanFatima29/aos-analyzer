@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+
+*.o
+aos-analyzer
+
+reports/*.json
+reports/*.tmp
+logs/*.log
+
+.DS_Store
+*.swp

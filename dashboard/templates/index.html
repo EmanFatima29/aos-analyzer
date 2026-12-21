@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AOS-Analyzer — Telemetry</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Top Header Bar -->
+    <header>
+      <div class="brand">
+        <h1>AOS-ANALYZER</h1>
+        <span class="sub">Ubuntu 20.04 LTS • Kernel Telemetry</span>
+      </div>
+      <div class="status-pill" id="sysStatus">
+        <span class="dot"></span> SYSTEM ACTIVE
+      </div>
+    </header>
+
+    <!-- Row 1: Radial System Resources -->
+    <div class="grid-3">
+      <div class="card gauge-card">
+        <div class="card-title">SYSTEM CPU <span id="cpuBig" class="val">--%</span></div>
+        <div class="gauge-wrap">
+          <canvas id="cpuGauge"></canvas>
+          <div class="gauge-center" id="cpuCenter">0%</div>
+        </div>
+        <div class="card-foot">Live aggregate usage</div>
+      </div>
+
+      <div class="card gauge-card">
+        <div class="card-title">MEMORY <span id="memBig" class="val">--%</span></div>
+        <div class="gauge-wrap">
+          <canvas id="memGauge"></canvas>
+          <div class="gauge-center" id="memCenter">0%</div>
+        </div>
+        <div class="card-foot">RAM + Resident Processes</div>
+      </div>
+
+      <div class="card gauge-card">
+        <div class="card-title">PROCESSES <span id="procBig" class="val">--</span></div>
+        <div class="gauge-wrap">
+          <canvas id="procGauge"></canvas>
+          <div class="gauge-center" id="procCenter">0</div>
+        </div>
+        <div class="card-foot">Active tracked processes</div>
+      </div>
+    </div>
+
+    <!-- Row 2: Anomaly Alerts & Network Security -->
+    <div class="grid-2">
+      <div class="card" id="alertCard">
+        <div class="card-title">
+          <span>⚠ ACTIVE ANOMALIES (DETECTOR)</span>
+          <span class="badge-count" id="alertCount">0</span>
+        </div>
+        <div id="alertSummary" class="alert-summary">✅ System nominal. No anomalies detected.</div>
+        <ul id="alertList" class="findings"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🛡 NETWORK SECURITY (MODULE D)</div>
+        <ul id="netList" class="findings"></ul>
+      </div>
+    </div>
+
+    <!-- Row 3: Live CPU Line Chart & Syscall Doughnut -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">CPU UTILIZATION HISTORY</div>
+        <canvas id="cpuLineChart"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">SYSCALL CATEGORIES (MODULE B)</div>
+        <canvas id="syscallChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Row 4: Top Processes & Scheduling Comparison -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">TOP PROCESSES (MODULE A)</div>
+        <canvas id="procChart"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">SCHEDULING COMPARISON (MODULE C)</div>
+        <canvas id="schedChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
