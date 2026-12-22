@@ -40,6 +40,9 @@ header {
   box-shadow: 0 0 8px var(--green);
 }
 
+.status-pill.offline { background: rgba(245,158,11,.1); color: #f59e0b; border-color: rgba(245,158,11,.35); }
+.status-pill.offline .dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
@@ -89,7 +92,9 @@ header {
   font-size: .7rem; font-weight: 800; margin-right: .5rem;
 }
 .badge.high { background: rgba(239,68,68,.2); color: #fca5a5; }
+.badge.warn { background: rgba(245,158,11,.2); color: #fcd34d; }
 .badge.info { background: rgba(59,130,246,.2); color: #93c5fd; }
 .rec { color: var(--muted); font-size: .78rem; margin-top: .25rem; }
 
 canvas { width: 100% !important; max-height: 240px; }
+

@@ -22,6 +22,7 @@ Reads `/proc/[pid]/stat` and `/proc/meminfo`, computes per-process CPU%
 
 ### Dashboard
 ```bash
+<<<<<<< HEAD
 # 1. Install Flask in a venv
 python3 -m venv .venv && source .venv/bin/activate
 pip install flask
@@ -32,6 +33,25 @@ python3 dashboard/collect.py
 # 3. Start Flask
 cd dashboard && python3 app.py
 # Open http://127.0.0.1:5000
+=======
+# 1. Build the C tool and install strace (needed by the syscall tracer)
+make
+sudo apt install strace
+
+# 2. Install Flask in a venv
+python3 -m venv .venv && source .venv/bin/activate
+pip install flask
+
+# 3. Start the dashboard (starts the live detector and collects Modules B, C, D)
+cd dashboard && python3 app.py
+# Open http://127.0.0.1:5000  (charts fill in about 20 seconds after start)
+```
+- The anomaly detector runs continuously while the dashboard is open.
+  The status pill turns amber ("DETECTOR OFFLINE") if it stops.
+- CPU and memory gauges show real system-wide figures from `/proc/stat` and `/proc/meminfo`.
+- Syscall chart: average category mix across the four sample workloads in `test/`.
+- `python3 dashboard/collect.py` refreshes all data once without starting the web server.
+>>>>>>> Add live anomaly detection module and modern telemetry dashboard
 
 ## How to Build and Run
 ```bash
@@ -40,3 +60,4 @@ make
 ./aos-analyzer trace ./test/file_heavy  # Run Syscall Tracer
 ./aos-analyzer bench          # Run Thread & Scheduler Bench
 ./aos-analyzer netdemo        # Run Network & Security Demo
+

@@ -5,14 +5,16 @@
 #include <time.h>
 #include <sys/wait.h>
 #include <sys/stat.h>
+#include <ctype.h>
 
-#define MAX_LINE 512
+#define MAX_LINE 4096
 
 /* simple category classifier */
 static const char* categorize(const char *name) {
     static const char *file_sys[]   = {"open","openat","read","write","close",
         "lseek","stat","fstat","lstat","statx","access","unlink","unlinkat",
-        "rename","mkdir","rmdir","chmod","chown","dup","dup2","fcntl", NULL};
+        "rename","mkdir","rmdir","chmod","chown","dup","dup2","fcntl",
+        "newfstatat","pread64","pwrite64","readlink","readlinkat","getdents64","ioctl", NULL};
     static const char *proc_sys[]   = {"fork","vfork","execve","execvp","wait4",
         "waitpid","wait","clone","clone3","exit","exit_group","getpid","getppid", NULL};
     static const char *net_sys[]    = {"socket","bind","listen","accept","accept4",
@@ -79,17 +81,18 @@ int run_trace(const char *cmd) {
         if (lt && strstr(lt, "resumed>")) continue;
         if (line[0] == '-' || line[0] == '+') continue; 
          if (strncmp(line, "+++", 3) == 0) continue;
-        /* format: HH:MM:SS.microseconds syscall(args) = ret <duration> */
-        char *syscall_start = strchr(line, ' ');
-        if (!syscall_start) continue;
-        syscall_start++;
+        /* The syscall name is the identifier right before the first '('.
+           This works whatever prefix strace adds (pid and/or timestamp). */
+        if (strstr(line, "--- SIG") || strstr(line, "+++")) continue;
+        char *paren = strchr(line, '(');
+        if (!paren) continue;
+        char *st = paren;
+        while (st > line && (isalnum((unsigned char)st[-1]) || st[-1] == '_')) st--;
+        int i = (int)(paren - st);
+        if (i <= 0 || i >= 64) continue;
         char name[64];
-        int i = 0;
-        while (syscall_start[i] && syscall_start[i] != '(' && i < 63) {
-            name[i] = syscall_start[i]; i++;
-        }
+        memcpy(name, st, i);
         name[i] = '\0';
-        if (i == 0) continue;
 
         /* find <duration> */
         double dur = 0.0;
@@ -182,3 +185,4 @@ int run_trace(const char *cmd) {
 
     return 0;
 }
+

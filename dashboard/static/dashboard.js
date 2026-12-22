@@ -60,7 +60,7 @@ const syscallChart = new Chart(document.getElementById("syscallChart"), {
     labels: [],
     datasets: [{
       data: [],
-      backgroundColor: ["#3b82f6","#ef4444","#f59e0b","#10b981","#8b5cf6"],
+      backgroundColor: ["#3b82f6","#ef4444","#f59e0b","#10b981","#8b5cf6","#64748b"],
       borderWidth: 0
     }]
   },
@@ -111,6 +111,8 @@ const schedChart = new Chart(document.getElementById("schedChart"), {
   }
 });
 
+const badgeClass = s => ({HIGH:"high", WARNING:"warn", MEDIUM:"warn"}[s] || "info");
+
 function updateGauge(gauge, val, centerEl, max = 100) {
   const v = Math.max(0, Math.min(max, val));
   const pct = (v / max) * 100;
@@ -127,12 +129,20 @@ async function refresh() {
    // ---- System gauges ----
   // CPU: sum of all processes' CPU% (each process CPU% is already per-core percent;
   // summing approximates overall system load; cap at 100 for the gauge)
-  const totalCpu = procs.reduce((s, p) => s + (p.cpu || 0), 0);
-  // Memory: sum of each process's mem% relative to total RAM
-  const totalMem = procs.reduce((s, p) => s + (p.mem || 0), 0);
+  // Prefer the real system-wide figures written by the detector (/proc/stat and
+  // /proc/meminfo); fall back to summing per-process values for older JSON.
+  const sysStats = mon.system || {};
+  const avgCpu = Math.min(100, sysStats.cpu !== undefined ? sysStats.cpu
+                 : procs.reduce((s, p) => s + (p.cpu || 0), 0));
+  const avgMem = Math.min(100, sysStats.mem !== undefined ? sysStats.mem
+                 : procs.reduce((s, p) => s + (p.mem || 0), 0));
 
-  const avgCpu = Math.min(100, totalCpu);
-  const avgMem = Math.min(100, totalMem);
+  // Status pill: show OFFLINE if the detector has stopped writing data
+  const age = mon.timestamp ? (Date.now() / 1000 - mon.timestamp) : Infinity;
+  const pill = document.getElementById("sysStatus");
+  const online = age < 6;
+  pill.classList.toggle("offline", !online);
+  pill.innerHTML = '<span class="dot"></span> ' + (online ? "SYSTEM ACTIVE" : "DETECTOR OFFLINE");
 
   document.getElementById("cpuBig").textContent = avgCpu.toFixed(1) + "%";
   document.getElementById("memBig").textContent = avgMem.toFixed(1) + "%";
@@ -179,7 +189,7 @@ async function refresh() {
     anomalies.forEach(a => {
       const li = document.createElement("li");
       li.innerHTML =
-        `<span class="badge high">${a.severity}</span>` +
+        `<span class="badge ${badgeClass(a.severity)}">${a.severity}</span>` +
         `<b>${a.label}</b> — ${a.name} (PID ${a.pid}) — ` +
         `${(a.value||0).toFixed(1)}% (threshold ${a.threshold||0}%)` +
         `<div class="rec">↳ ${a.recommendation || ""}</div>`;
@@ -213,10 +223,11 @@ async function refresh() {
   netList.innerHTML = "";
   (net.findings || []).forEach(f => {
     const li = document.createElement("li");
-    li.innerHTML = `<span class="badge high">${f.severity}</span> ${f.issue}`;
+    li.innerHTML = `<span class="badge ${badgeClass(f.severity)}">${f.severity}</span> ${f.issue}`;
     netList.appendChild(li);
   });
 }
 
 refresh();
 setInterval(refresh, 2000);
+
